@@ -1,6 +1,7 @@
-import { AppShell, Container, Tabs, Title } from '@mantine/core'
+import { AppShell, Container, Group, Tabs, Title } from '@mantine/core'
 import { AnalysisTab } from './components/AnalysisTab'
 import { CaptureTab } from './components/CaptureTab'
+import { ColorSchemeToggle } from './components/ColorSchemeToggle'
 import { SettingsTab } from './components/SettingsTab'
 import { useGraphSocket } from './hooks/useGraphSocket'
 
@@ -10,9 +11,10 @@ export default function App() {
   return (
     <AppShell header={{ height: 60 }} padding="md">
       <AppShell.Header px="md">
-        <Title order={2} mt="sm">
-          S19S
-        </Title>
+        <Group justify="space-between" h="100%">
+          <Title order={2}>S19S</Title>
+          <ColorSchemeToggle />
+        </Group>
       </AppShell.Header>
 
       <AppShell.Main>

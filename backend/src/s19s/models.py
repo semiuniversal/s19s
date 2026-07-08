@@ -36,9 +36,19 @@ class ThemeSummary(BaseModel):
     count: int
 
 
+class MetaTheme(BaseModel):
+    name: str
+    description: str
+    member_themes: list[str]
+    thought_count: int
+
+
 class GraphResponse(BaseModel):
     nodes: list[ThoughtPublic]
     edges: list[Edge]
+    thought_count: int = 0
+    unique_theme_count: int = 0
+    theme_mention_count: int = 0
 
 
 class ThoughtCreate(BaseModel):

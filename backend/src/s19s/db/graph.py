@@ -77,17 +77,28 @@ class GraphDatabase:
                 conn = None
                 db = None
 
+    def has_node(self, thought_id: str) -> bool:
+        def _read(conn: kuzu.Connection) -> bool:
+            result = conn.execute(
+                "MATCH (t:Thought {id: $id}) RETURN t.id",
+                {"id": thought_id},
+            )
+            return result.has_next()
+
+        return self._run_transaction(_read)
+
+    async def has_node_async(self, thought_id: str) -> bool:
+        return await asyncio.to_thread(self.has_node, thought_id)
+
     def add_node(self, thought: Thought) -> None:
         def _write(conn: kuzu.Connection) -> None:
             conn.execute(
                 """
-                CREATE (t:Thought {
-                    id: $id,
-                    text: $text,
-                    source: $source,
-                    themes: $themes,
-                    created_at: $created_at
-                })
+                MERGE (t:Thought {id: $id})
+                SET t.text = $text,
+                    t.source = $source,
+                    t.themes = $themes,
+                    t.created_at = $created_at
                 """,
                 {
                     "id": thought.id,

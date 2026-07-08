@@ -92,6 +92,11 @@ class CaptureStore:
             for theme, count in sorted(counts.items(), key=lambda item: item[1], reverse=True)
         ]
 
+    async def delete_thought(self, thought_id: str) -> None:
+        assert self._db is not None
+        await self._db.execute("DELETE FROM thoughts WHERE id = ?", (thought_id,))
+        await self._db.commit()
+
     async def clear(self) -> None:
         assert self._db is not None
         await self._db.execute("DELETE FROM thoughts")

@@ -35,11 +35,14 @@ On first run, `sentence-transformers` downloads the `all-MiniLM-L6-v2` embedding
 
 ```bash
 cd frontend
+cp .env.example .env   # set VITE_BACKEND_PORT to match backend PORT
 npm install
 npm run dev
 ```
 
-Open http://localhost:5173. The Vite dev server proxies `/api` and `/ws` to the backend (default port 8000).
+Open **http://localhost:5173** for the UI. Port 8888 (or whatever `PORT` is in `backend/.env`) is the API only — hitting it directly in a browser returns JSON, not the app.
+
+To serve the built UI from the backend instead, run `npm run build` in `frontend/` first; then `uv run start` will serve it at the API port.
 
 ## Storage
 

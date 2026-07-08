@@ -18,6 +18,16 @@ export interface Edge {
 export interface GraphData {
   nodes: Thought[]
   edges: Edge[]
+  thought_count?: number
+  unique_theme_count?: number
+  theme_mention_count?: number
+}
+
+export interface MetaTheme {
+  name: string
+  description: string
+  member_themes: string[]
+  thought_count: number
 }
 
 export interface ThemeSummary {
@@ -51,6 +61,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 export const api = {
   getGraph: () => request<GraphData>('/api/graph'),
   getThemeSummary: () => request<ThemeSummary[]>('/api/themes/summary'),
+  getMetaThemes: () => request<MetaTheme[]>('/api/themes/meta'),
   getSettings: () => request<Settings>('/api/settings'),
   updateSettings: (settings: Partial<Settings>) =>
     request<Settings>('/api/settings', {

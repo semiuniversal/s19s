@@ -1,39 +1,39 @@
-import { useCallback, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import {
   Accordion,
   Button,
   Group,
+  Kbd,
   Stack,
   Text,
   Textarea,
   Title,
 } from '@mantine/core'
+import { useHotkeys } from '@mantine/hooks'
 import { notifications } from '@mantine/notifications'
-import { IconMicrophone, IconMicrophoneOff } from '@tabler/icons-react'
 import { api } from '../api/client'
-import { useSpeechRecognition } from '../hooks/useSpeechRecognition'
+
+const COMMIT_HOTKEY = 'mod+Enter'
 
 export function CaptureTab() {
   const [text, setText] = useState('')
   const [bulkText, setBulkText] = useState('')
   const [submitting, setSubmitting] = useState(false)
+  const textareaRef = useRef<HTMLTextAreaElement>(null)
 
-  const handleTranscript = useCallback((transcript: string, isFinal: boolean) => {
-    if (isFinal) {
-      setText((prev) => (prev ? `${prev} ${transcript}` : transcript).trim())
-    }
+  const focusInput = useCallback(() => {
+    requestAnimationFrame(() => textareaRef.current?.focus())
   }, [])
 
-  const { supported, listening, start, stop } = useSpeechRecognition(handleTranscript)
-
-  const handleDone = async () => {
+  const handleDone = useCallback(async () => {
     const trimmed = text.trim()
-    if (!trimmed) return
+    if (!trimmed || submitting) return
     setSubmitting(true)
     try {
       await api.submitThought(trimmed, 'voice')
       setText('')
-      notifications.show({ message: 'Thought submitted', color: 'green' })
+      focusInput()
+      notifications.show({ message: 'Thought submitted', color: 'green', autoClose: 2000 })
     } catch (err) {
       notifications.show({
         message: err instanceof Error ? err.message : 'Failed to submit',
@@ -42,7 +42,13 @@ export function CaptureTab() {
     } finally {
       setSubmitting(false)
     }
-  }
+  }, [text, submitting, focusInput])
+
+  useHotkeys([[COMMIT_HOTKEY, () => { void handleDone() }]])
+
+  useEffect(() => {
+    focusInput()
+  }, [focusInput])
 
   const handleBulkImport = async () => {
     const trimmed = bulkText.trim()
@@ -69,37 +75,33 @@ export function CaptureTab() {
     <Stack gap="md">
       <Title order={3}>Capture</Title>
       <Text size="sm" c="dimmed">
-        Speak or type a thought, then hit Done to commit it. The mic keeps listening
-        for the next one.
+        One thought per box. Use Wispr Flow (or type) with this field focused, then commit
+        with <Kbd>Ctrl</Kbd>+<Kbd>Enter</Kbd> — the box clears and you&apos;re ready for the
+        next thought.
       </Text>
 
-      {!supported && (
-        <Text size="sm" c="orange">
-          Voice input requires Chrome (Web Speech API). You can still type thoughts.
-        </Text>
-      )}
-
       <Textarea
-        placeholder="Your thought..."
+        ref={textareaRef}
+        placeholder="Focus here, dictate with Wispr Flow, then Ctrl+Enter to commit..."
         value={text}
         onChange={(e) => setText(e.currentTarget.value)}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
+            e.preventDefault()
+            void handleDone()
+          }
+        }}
         minRows={4}
         autosize
       />
 
       <Group>
-        <Button onClick={handleDone} loading={submitting} disabled={!text.trim()}>
-          Done
+        <Button onClick={() => void handleDone()} loading={submitting} disabled={!text.trim()}>
+          Commit thought
         </Button>
-        {supported && (
-          <Button
-            variant="light"
-            leftSection={listening ? <IconMicrophoneOff size={16} /> : <IconMicrophone size={16} />}
-            onClick={listening ? stop : start}
-          >
-            {listening ? 'Stop mic' : 'Start mic'}
-          </Button>
-        )}
+        <Text size="sm" c="dimmed">
+          <Kbd>Ctrl</Kbd>+<Kbd>Enter</Kbd>
+        </Text>
       </Group>
 
       <Accordion variant="contained">

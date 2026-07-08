@@ -26,8 +26,9 @@ async def process_thought(
     try:
         await store.save_capture(thought)
 
-        themes = await extract_themes(text, runtime)
-        thought.themes = themes
+        existing = await store.list_canonical_themes()
+        raw_themes = await extract_themes(text, runtime, existing or None)
+        thought.themes = await store.resolve_themes(raw_themes)
         embedding = await embed(text)
         thought.embedding = embedding
 
@@ -62,6 +63,10 @@ async def process_thought(
                 runtime,
             )
             if not connection:
+                overlap = set(candidate.themes) & set(thought.themes)
+                if overlap:
+                    connection = f"shared theme: {next(iter(overlap))}"
+            if not connection:
                 continue
             edge = Edge(
                 source_id=candidate.id,
@@ -73,5 +78,11 @@ async def process_thought(
             await ws.broadcast("edge_added", edge.model_dump(mode="json"))
     except ValueError:
         logger.exception("Graph write ordering error while processing thought")
+        existing = await store.get_thought(thought.id)
+        if existing and not existing.themes:
+            await store.discard_capture(thought.id)
     except Exception:
         logger.exception("Failed to process thought")
+        existing = await store.get_thought(thought.id)
+        if existing and not existing.themes:
+            await store.discard_capture(thought.id)

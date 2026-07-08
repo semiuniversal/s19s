@@ -21,6 +21,7 @@ class Settings(BaseSettings):
     bulk_import_delay_ms: int = 400
     port: int = 8000
     data_dir: str = "data"
+    theme_merge_threshold: float = 0.78
 
 
 @lru_cache

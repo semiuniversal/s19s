@@ -1,0 +1,28 @@
+[project]
+name = "s19s"
+version = "0.1.0"
+description = "StreamOfConsciousness — thought capture and theme graph"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.115.0",
+    "uvicorn[standard]>=0.32.0",
+    "litellm>=1.55.0",
+    "sentence-transformers>=3.3.0",
+    "numpy>=2.0.0",
+    "pydantic-settings>=2.6.0",
+    "python-dotenv>=1.0.0",
+    "httpx>=0.28.0",
+    "chromadb>=1.5.9",
+    "aiosqlite>=0.22.1",
+    "kuzu>=0.11.3",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/s19s"]
+
+[project.scripts]
+start = "s19s.main:run"
